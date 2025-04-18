@@ -1,61 +1,122 @@
 body {
-    font-family: Arial, sans-serif;
+  font-family: Arial, sans-serif;
 }
 
 header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #333;
-    color: white;
-    padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #333;
+  color: white;
+  padding: 10px 20px;
 }
 
 nav button {
-    background-color: #555;
-    border: none;
-    color: white;
-    padding: 10px 20px;
-    margin-left: 10px;
-    cursor: pointer;
+  background-color: #555;
+  border: none;
+  color: white;
+  padding: 10px 20px;
+  margin-left: 10px;
+  cursor: pointer;
 }
 
 main {
-    padding: 20px;
+  padding: 20px;
 }
 
 form {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 form div {
-    margin-bottom: 15px;
+  margin-bottom: 15px;
 }
 
 form label {
-    margin-bottom: 5px;
+  margin-bottom: 5px;
 }
 
-form input, form select {
-    padding: 8px;
-    font-size: 16px;
+form input,
+form select {
+  padding: 8px;
+  font-size: 16px;
 }
 
 form button {
-    background-color: #28a745;
-    border: none;
-    color: white;
-    padding: 10px 15px;
-    cursor: pointer;
+  background-color: #28a745;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  cursor: pointer;
 }
 
 footer {
-    text-align: center;
-    padding: 10px 20px;
-    background-color: #333;
-    color: white;
-    position: fixed;
-    width: 100%;
-    bottom: 0;
+  text-align: center;
+  padding: 10px 20px;
+  background-color: #333;
+  color: white;
+  position: fixed;
+  width: 100%;
+  bottom: 0;
+}
+/* 添加表格样式 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+button {
+  margin: 0 5px;
+}
+
+button#updateButton,
+button#deleteButton {
+  margin-top: 10px;
+}
+
+/* 添加表单样式 */
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+form div {
+  margin-bottom: 15px;
+}
+
+form label {
+  margin-bottom: 5px;
+  display: block;
+}
+
+form input,
+form select {
+  padding: 8px;
+  font-size: 16px;
+  width: 100%;
+  max-width: 300px;
+}
+
+form button {
+  background-color: #28a745;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+button#updateButton,
+button#deleteButton {
+  background-color: #007bff;
+  margin-bottom: 0;
 }

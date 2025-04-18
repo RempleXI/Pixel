@@ -8,6 +8,7 @@ import com.example.pixel.dto.response.ErrorResponse;
 import com.example.pixel.service.AccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
@@ -100,9 +101,36 @@ public class AccountController {
     @GetMapping("/logout")
     public String logoutPage(HttpServletRequest request, HttpServletResponse response) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null){
+        if (auth != null) {
             new SecurityContextLogoutHandler().logout(request, response, auth);
         }
         return "redirect:/login"; // 重定向到登录页面
+    }
+    @GetMapping("/admin")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<List<AccountResponseDTO>> getAllAccountsForAdmin() {
+        List<AccountResponseDTO> accounts = accountService.getAllAccounts();
+        return ResponseEntity.ok(accounts);
+    }
+
+    @PostMapping("/admin")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<AccountResponseDTO> createAccountByAdmin(@RequestBody AccountRequestDTO requestDTO, HttpSession session) {
+        AccountResponseDTO createdAccount = accountService.createAccount(requestDTO);
+        return ResponseEntity.ok(createdAccount);
+    }
+
+    @PutMapping("/admin/{accountId}")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<AccountResponseDTO> updateAccountByAdmin(@PathVariable int accountId, @RequestBody AccountRequestDTO requestDTO) {
+        AccountResponseDTO updatedAccount = accountService.updateAccount(accountId, requestDTO);
+        return ResponseEntity.ok(updatedAccount);
+    }
+
+    @DeleteMapping("/admin/{accountId}")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<Void> deleteAccountByAdmin(@PathVariable int accountId) {
+        accountService.deleteAccount(accountId);
+        return ResponseEntity.noContent().build();
     }
 }

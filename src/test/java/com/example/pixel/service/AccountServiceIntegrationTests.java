@@ -56,7 +56,7 @@ public class AccountServiceIntegrationTests {
 
     @Test
     public void testGetAccountByEmail() {
-        String email = "newtest1@example.com";
+        String email = "test@ex.com";
 
         AccountResponseDTO accountResponseDTO = accountService.getAccountByEmail(email);
 

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账户管理 - 图片素材交易平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/account.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>账户管理</h1>
+      <nav>
+        <button onclick="window.location.href='index.html'">返回主页</button>
+        <button onclick="window.location.href='/logout'">登出</button>
+      </nav>
+    </header>
+    <main>
+      <form id="accountForm">
+        <div>
+          <label for="email">邮箱:</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+          <label for="username">用户名:</label>
+          <input type="text" id="username" name="username" required>
+        </div>
+        <div>
+          <label for="password">密码:</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <div>
+          <label for="permissions">权限:</label>
+          <select id="permissions" name="permissions">
+            <option value="user">用户</option>
+            <option value="admin">管理员</option>
+            <option value="auditor">审核员</option>
+          </select>
+        </div>
+        <input type="hidden" id="accountId" name="accountId">
+        <button type="submit" id="createButton">创建账户</button>
+        <button type="button" id="updateButton" onclick="updateAccount()">更新账户</button>
+      </form>
+      <section id="accounts">
+        <h3>账户列表</h3>
+        <table id="accountTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>邮箱</th>
+            <th>用户名</th>
+            <th>权限</th>
+            <th>操作</th>
+          </tr>
+          </thead>
+          <tbody>
+          <!-- 账户数据会动态加载到这里 -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <footer>
+      <p>版权所有 &copy; 2025 图片素材交易平台</p>
+    </footer>
+  </body>
+</html>
