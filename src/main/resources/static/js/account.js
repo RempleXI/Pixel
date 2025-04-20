@@ -179,3 +179,12 @@ function getCookie(name) {
   const parts = value.split(`; ${name}=`);
   if (parts.length === 2) return parts.pop().split(';').shift();
 }
+window.onload = function() {
+  const isLoggedIn = localStorage.getItem('isLoggedIn');
+  if (!isLoggedIn) {
+    alert("用户未登录");
+    console.log("用户未登录");
+    // 用户未登录，重定向到主页
+    window.location.href = '/';
+  }
+}

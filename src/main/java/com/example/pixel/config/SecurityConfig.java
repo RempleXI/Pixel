@@ -16,7 +16,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 // 允许匿名访问登录注册
                 .antMatchers("/login", "/register").anonymous()
                 // 管理员接口需要认证
-                .antMatchers("/admin/**").authenticated()
+                .antMatchers("/admin/**","/account").authenticated()
                 // 静态资源放行
                 .antMatchers("/css/**", "/js/**", "/images/**").permitAll()
                 // 其他请求全部放行
