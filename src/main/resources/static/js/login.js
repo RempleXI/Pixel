@@ -25,9 +25,9 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             alert('登录成功');  // 显示登录成功通知
             console.log('登录成功:', data);
+            localStorage.setItem('currentAccountId', data.accountId);
             localStorage.setItem('isLoggedIn', 'true');  // 设置登录状态
             localStorage.setItem('permissions', data.permissions);  // 设置权限信息
-            localStorage.setItem('currentAccountId', data.accountId);
             window.location.href = '/';  // 登录成功后跳转到主页
         })
         .catch(error => {

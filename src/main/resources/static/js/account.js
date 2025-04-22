@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function() {
+  const currentAccountId = localStorage.getItem('currentAccountId');
   const isLoggedIn = localStorage.getItem('isLoggedIn');
   const permissions = localStorage.getItem('permissions');
-  const currentAccountId = localStorage.getItem('accountId');
   console.log("currentAccountId:",currentAccountId);
   console.log("isLoggedIn:", isLoggedIn);
   console.log("permissions:", permissions);
@@ -110,7 +110,6 @@ function populateAccountTable(accounts, currentAccountId) { // 接受 currentAcc
 
     const deleteButton = document.createElement("button");
     deleteButton.innerText = "删除";
-    console.log(account.accountId, currentAccountId);
     deleteButton.onclick = function() {
       if (account.accountId === parseInt(currentAccountId, 10)) { // 确保类型匹配
         alert("不能删除当前登录的用户。");
