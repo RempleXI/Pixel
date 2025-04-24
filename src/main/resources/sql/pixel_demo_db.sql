@@ -8,21 +8,26 @@ CREATE TABLE IF NOT EXISTS account (
                                         permissions ENUM('admin', 'user', 'auditor') DEFAULT 'user'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS material (
-                                        material_id INT AUTO_INCREMENT PRIMARY KEY,
-                                        title VARCHAR(255) NOT NULL,
-                                        author_id INT NOT NULL,
-                                        description TEXT,
-                                        upload_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-                                        file_size BIGINT NOT NULL,
-                                        FOREIGN KEY (author_id) REFERENCES account(account_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS material_category (
                                         category_id INT AUTO_INCREMENT PRIMARY KEY,
                                         category_name VARCHAR(50) NOT NULL UNIQUE,
                                         tags VARCHAR(255)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS material (
+                                        material_id INT AUTO_INCREMENT PRIMARY KEY,
+                                        title VARCHAR(255) NOT NULL,
+                                        author_id INT NOT NULL,
+                                        category_id INT NOT NULL,
+                                        description TEXT,
+                                        upload_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+                                        file_size BIGINT NOT NULL,
+                                        FOREIGN KEY (author_id) REFERENCES account(account_id),
+                                        FOREIGN KEY (category_id) REFERENCES material_category(category_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
 
 CREATE TABLE IF NOT EXISTS purchase (
                                         purchase_id INT AUTO_INCREMENT PRIMARY KEY,

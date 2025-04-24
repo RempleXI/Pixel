@@ -1,13 +1,17 @@
 package com.example.pixel.controller;
 
-import org.springframework.stereotype.Controller;
+import com.example.pixel.dto.response.ErrorResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
 public class ErrorController {
 
     @GetMapping("/access-denied")
-    public String accessDenied() {
-        return "error/403";
+    public ResponseEntity<ErrorResponse> accessDenied() {
+        ErrorResponse errorResponse = new ErrorResponse("Access Denied");
+        return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
     }
 }

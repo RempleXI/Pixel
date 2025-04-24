@@ -7,6 +7,7 @@ import com.example.pixel.dto.response.AccountLoginResponseDTO;
 import com.example.pixel.dto.response.ErrorResponse;
 import com.example.pixel.service.AccountService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -98,6 +99,21 @@ public class AccountController {
         }
     }
 
+
+    //返回登录信息
+    @PostMapping("/get-login-info")
+    public ResponseEntity<AccountLoginResponseDTO> login(@RequestBody AccountLoginRequestDTO loginRequest) {
+        // 验证用户登录
+        AccountLoginResponseDTO account = accountService.login(loginRequest);
+
+        if (account == null) {
+            throw new RuntimeException("用户名或密码错误");
+        }
+
+        // 返回登录响应，包含authorId
+        return new ResponseEntity<>(account, HttpStatus.OK);
+    }
+
     @GetMapping("/logout")
     public String logoutPage(HttpServletRequest request, HttpServletResponse response) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -106,6 +122,7 @@ public class AccountController {
         }
         return "redirect:/login"; // 重定向到登录页面
     }
+
     @GetMapping("/admin")
     @PreAuthorize("hasRole('admin')")
     public ResponseEntity<List<AccountResponseDTO>> getAllAccountsForAdmin() {

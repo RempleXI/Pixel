@@ -16,6 +16,13 @@ public class Material {
     private String description;
     private LocalDateTime uploadTime;
     private Long fileSize;
+    private Integer categoryId;
 
     private Account account;
+
+    private MaterialCategory materialCategory;
+
+
+
+
 }

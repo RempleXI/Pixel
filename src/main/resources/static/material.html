@@ -17,29 +17,22 @@
         </header>
         <main>
             <form id="materialForm">
-<!--                <div>-->
-<!--                    <label for="email">邮箱:</label>-->
-<!--                    <input type="email" id="email" name="email" required>-->
-<!--                </div>-->
-<!--                <div>-->
-<!--                    <label for="username">用户名:</label>-->
-<!--                    <input type="text" id="username" name="username" required>-->
-<!--                </div>-->
-<!--                <div>-->
-<!--                    <label for="password">密码:</label>-->
-<!--                    <input type="password" id="password" name="password" required>-->
-<!--                </div>-->
-<!--                <div>-->
-<!--                    <label for="permissions">权限:</label>-->
-<!--                    <select id="permissions" name="permissions">-->
-<!--                        <option value="user">用户</option>-->
-<!--                        <option value="admin">管理员</option>-->
-<!--                        <option value="auditor">审核员</option>-->
-<!--                    </select>-->
-<!--                </div>-->
-<!--                <input type="hidden" id="accountId" name="accountId">-->
-<!--                <button type="submit" id="createButton">创建账户</button>-->
-<!--                &lt;!&ndash;        <button type="button" id="updateButton" onclick="updateAccount()">更新账户</button>&ndash;&gt;-->
+                <div>
+                    <label for="title">标题:</label>
+                    <input type="text" id="title" name="title" required>
+                </div>
+                <div>
+                    <label for="description">描述:</label>
+                    <input type="text" id="description" name="description" required>
+                </div>
+                <div>
+                    <label for="categoryId">素材分类:</label>
+                    <select id="categoryId" name="categoryId">
+<!--                        <option value="1">素材分类1</option>-->
+                    </select>
+                </div>
+                <input type="hidden" id="materialId" name="materialId">
+                <button type="submit" id="createButton">创建素材</button>
             </form>
             <section id="material">
                 <h3>素材列表</h3>
