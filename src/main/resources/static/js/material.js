@@ -1,0 +1,243 @@
+document.addEventListener('DOMContentLoaded', function() {
+  const currentAccountId = localStorage.getItem('currentAccountId');
+  const isLoggedIn = localStorage.getItem('isLoggedIn');
+  const permissions = localStorage.getItem('permissions');
+  
+  if (!isLoggedIn) {
+    alert("用户未登录");
+    window.location.href = '/';
+    return;
+  }
+
+  // 根据权限控制界面元素显示
+  const createForm = document.getElementById('materialForm');
+  const createButton = document.getElementById('createButton');
+  
+  if (permissions === 'user') {
+    createForm.style.display = 'block';
+    createButton.style.display = 'block';
+  } else if (permissions === 'admin') {
+    createForm.style.display = 'none';
+    createButton.style.display = 'none';
+  } else if (permissions === 'auditor') {
+    createForm.style.display = 'none';
+    createButton.style.display = 'none';
+  }
+
+  // 加载分类下拉框
+  loadCategories();
+  
+  // 初始化表单提交
+  document.getElementById('materialForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    handleMaterialSubmit();
+  });
+
+  // 加载素材列表
+  loadMaterials(currentAccountId, permissions);
+});
+
+function loadCategories() {
+  fetch('/api/materials/categories', {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(categories => {
+    const select = document.getElementById('category');
+    select.innerHTML = '';
+    
+    categories.forEach(category => {
+      const option = document.createElement('option');
+      option.value = category.categoryId;
+      option.textContent = category.categoryName;
+      select.appendChild(option);
+    });
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('加载分类失败');
+  });
+}
+
+function handleMaterialSubmit() {
+  const currentAccountId = localStorage.getItem('currentAccountId');
+  const materialId = document.getElementById('materialId').value;
+  const fileInput = document.getElementById('file');
+  
+  const formData = new FormData();
+  formData.append('title', document.getElementById('title').value);
+  formData.append('authorId', currentAccountId);
+  formData.append('categoryId', document.getElementById('category').value);
+  formData.append('description', document.getElementById('description').value);
+  if (fileInput.files[0]) {
+    formData.append('file', fileInput.files[0]);
+  }
+
+  let url = '/api/materials';
+  let method = 'POST';
+  
+  if (materialId) {
+    url += `/${materialId}`;
+    method = 'PUT';
+  }
+
+  fetch(url, {
+    method: method,
+    body: formData
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(errorData => {
+        throw new Error(errorData.message || '操作失败');
+      });
+    }
+    return response.json();
+  })
+  .then(data => {
+    alert('操作成功');
+    window.location.reload();
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert(error.message);
+  });
+}
+
+function loadMaterials(currentAccountId, permissions) {
+  let url = '/api/materials';
+  if (permissions === 'user') {
+    url += `?authorId=${currentAccountId}`;
+  }
+
+  fetch(url, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(materials => {
+    const tableBody = document.getElementById('materialTable').getElementsByTagName('tbody')[0];
+    tableBody.innerHTML = '';
+
+    materials.forEach(material => {
+      const row = tableBody.insertRow();
+      row.insertCell(0).innerText = material.materialId;
+      row.insertCell(1).innerText = material.title;
+      row.insertCell(2).innerText = material.categoryId;
+      row.insertCell(3).innerText = material.authorId;
+      row.insertCell(4).innerText = material.status;
+
+      const cell = row.insertCell(5);
+      
+      // 添加更新按钮
+      const updateButton = document.createElement('button');
+      updateButton.innerText = '更新';
+      updateButton.onclick = () => updateMaterial(material.materialId);
+      cell.appendChild(updateButton);
+
+      // 管理员显示删除按钮
+      if (permissions === 'admin') {
+        const deleteButton = document.createElement('button');
+        deleteButton.innerText = '删除';
+        deleteButton.onclick = () => deleteMaterial(material.materialId);
+        cell.appendChild(deleteButton);
+      }
+
+      // 审核员显示状态切换按钮
+      if (permissions === 'auditor') {
+        const publishButton = document.createElement('button');
+        publishButton.innerText = '上架';
+        publishButton.onclick = () => toggleMaterialStatus(material.materialId, 'published');
+        cell.appendChild(publishButton);
+
+        const archiveButton = document.createElement('button');
+        archiveButton.innerText = '下架';
+        archiveButton.onclick = () => toggleMaterialStatus(material.materialId, 'archived');
+        cell.appendChild(archiveButton);
+      }
+    });
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('加载素材列表失败');
+  });
+}
+
+function updateMaterial(materialId) {
+  fetch(`/api/materials/${materialId}`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => response.json())
+  .then(material => {
+    document.getElementById('title').value = material.title;
+    document.getElementById('category').value = material.categoryId;
+    document.getElementById('description').value = material.description;
+    document.getElementById('materialId').value = material.materialId;
+    document.getElementById('createButton').innerText = '更新素材';
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('获取素材信息失败');
+  });
+}
+
+function deleteMaterial(materialId) {
+  if (!confirm('确定要删除这个素材吗？')) {
+    return;
+  }
+
+  fetch(`/api/materials/admin/${materialId}`, {
+    method: 'DELETE',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(errorData => {
+        throw new Error(errorData.message || '删除失败');
+      });
+    }
+    alert('删除成功');
+    window.location.reload();
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert(error.message);
+  });
+}
+
+function toggleMaterialStatus(materialId, status) {
+  // 映射前端状态到审核状态
+  const auditStatus = {
+    'published': 'approved',
+    'archived': 'rejected'
+  }[status];
+  
+  fetch(`/api/materials/auditor/${materialId}/status?status=${status}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
+  .then(response => {
+    if (!response.ok) {
+      return response.json().then(errorData => {
+        throw new Error(errorData.message || '状态更新失败');
+      });
+    }
+    alert('状态更新成功');
+    window.location.reload();
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert(error.message);
+  });
+}

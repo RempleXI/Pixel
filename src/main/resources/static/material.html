@@ -1,61 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>素材管理 - 图片素材交易平台</title>
-        <link rel="stylesheet" href="css/style.css">
-        <script src="js/material.js"></script>
-    </head>
-    <body>
-        <header>
-            <h1>素材管理</h1>
-            <nav>
-                <button onclick="window.location.href='index.html'">返回主页</button>
-                <!--        <button onclick="window.location.href='/logout'">登出</button>-->
-            </nav>
-        </header>
-        <main>
-            <form id="materialForm">
-                <div>
-                    <label for="title">标题:</label>
-                    <input type="text" id="title" name="title" required>
-                </div>
-                <div>
-                    <label for="description">描述:</label>
-                    <input type="text" id="description" name="description" required>
-                </div>
-                <div>
-                    <label for="categoryId">素材分类:</label>
-                    <select id="categoryId" name="categoryId">
-<!--                        <option value="1">素材分类1</option>-->
-                    </select>
-                </div>
-                <input type="hidden" id="materialId" name="materialId">
-                <button type="submit" id="createButton">创建素材</button>
-            </form>
-            <section id="material">
-                <h3>素材列表</h3>
-                <table id="materialTable">
-                    <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>标题</th>
-                        <th>作者id</th>
-                        <th>描述</th>
-                        <th>更新时间</th>
-                        <th>文件大小</th>
-                        <th>操作</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <!-- 素材数据会动态加载到这里 -->
-                    </tbody>
-                </table>
-            </section>
-        </main>
-        <!--    <footer>-->
-        <!--      <p>版权所有 &copy; 2025 图片素材交易平台</p>-->
-        <!--    </footer>-->
-    </body>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>素材管理 - 图片素材交易平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/material.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>素材管理</h1>
+      <nav>
+        <button onclick="window.location.href='index.html'">返回主页</button>
+      </nav>
+    </header>
+    <main>
+      <form id="materialForm">
+        <div>
+          <label for="title">标题:</label>
+          <input type="text" id="title" name="title" required>
+        </div>
+        <div>
+          <label for="category">分类:</label>
+          <select id="category" name="category">
+            <!-- 分类选项将通过JS动态加载 -->
+          </select>
+        </div>
+        <div>
+          <label for="description">描述:</label>
+          <textarea id="description" name="description" required></textarea>
+        </div>
+        <div>
+          <label for="file">文件:</label>
+          <input type="file" id="file" name="file" required>
+        </div>
+        <input type="hidden" id="materialId" name="materialId">
+        <button type="submit" id="createButton">创建素材</button>
+      </form>
+      <section id="materials">
+        <h3>素材列表</h3>
+        <table id="materialTable">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>标题</th>
+            <th>分类</th>
+            <th>作者</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+          </thead>
+          <tbody>
+          <!-- 素材数据会动态加载到这里 -->
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </body>
 </html>

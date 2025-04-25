@@ -17,12 +17,12 @@ public class Material {
     private LocalDateTime uploadTime;
     private Long fileSize;
     private Integer categoryId;
+    @Setter
+    @Getter
+    private byte[] file; // 文件内容
 
     private Account account;
-
     private MaterialCategory materialCategory;
-
-
 
 
 }

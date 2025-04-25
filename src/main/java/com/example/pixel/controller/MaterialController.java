@@ -1,14 +1,13 @@
 package com.example.pixel.controller;
 
-
+import com.example.pixel.entity.Audit;
 import com.example.pixel.entity.Material;
-import com.example.pixel.service.MaterialService;
+import com.example.pixel.service.MaterialAuditCoordinator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import javax.servlet.http.HttpSession;
 import java.util.List;
 
 @RestController
@@ -16,98 +15,63 @@ import java.util.List;
 @RequiredArgsConstructor
 @CrossOrigin(origins = "http://localhost:8080")
 public class MaterialController {
-    private final MaterialService materialService;
 
-    @PostMapping("/create")
-    public ResponseEntity<?> createMaterial(@RequestBody Material material, HttpSession session) {
-        try {
-            // 检查是否已经登录
-            if (session.getAttribute("user") == null) {
-                return ResponseEntity.status(403).body("未登录用户无法创建材料");
-            }
+    private final MaterialAuditCoordinator coordinator;
 
-            Material createdMaterial = materialService.createMaterial(material);
-            return ResponseEntity.ok(createdMaterial);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @PostMapping
+    public ResponseEntity<Material> createMaterial(@RequestBody Material material) {
+        return ResponseEntity.ok(coordinator.createMaterialWithAudit(material));
     }
 
     @PutMapping("/{materialId}")
-    public ResponseEntity<?> updateMaterial(@PathVariable int materialId, @RequestBody Material material, HttpSession session) {
-        try {
-            // 检查是否已经登录
-            if (session.getAttribute("user") == null) {
-                return ResponseEntity.status(403).body(null);
-            }
-
-            Material updatedMaterial = materialService.updateMaterial(materialId, material);
-            return ResponseEntity.ok(updatedMaterial);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Material> updateMaterial(@PathVariable int materialId, @RequestBody Material material) {
+        return ResponseEntity.ok(coordinator.updateMaterial(materialId, material));
     }
 
     @DeleteMapping("/{materialId}")
-    public ResponseEntity<?> deleteMaterial(@PathVariable int materialId, HttpSession session) {
-        try {
-            // 检查是否已经登录
-            if (session.getAttribute("user") == null) {
-                return ResponseEntity.status(403).body(null);
-            }
-
-            materialService.deleteMaterial(materialId);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<Void> deleteMaterial(@PathVariable int materialId) {
+        coordinator.deleteMaterial(materialId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{materialId}")
     public ResponseEntity<Material> getMaterialById(@PathVariable int materialId) {
-        Material material = materialService.getMaterialById(materialId);
-        if (material == null) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(material);
+        return ResponseEntity.ok(coordinator.getMaterialById(materialId));
     }
 
     @GetMapping
     public ResponseEntity<List<Material>> getAllMaterials() {
-        List<Material> materials = materialService.getAllMaterials();
-        return ResponseEntity.ok(materials);
+        return ResponseEntity.ok(coordinator.getAllMaterials());
     }
 
-    @GetMapping("/category/{categoryId}")
-    public ResponseEntity<List<Material>> getMaterialsByCategory(@PathVariable int categoryId) {
-        List<Material> materials = materialService.getMaterialsByCategoryId(categoryId);
-        return ResponseEntity.ok(materials);
-    }
-
-    @GetMapping("/author/{authorId}")
-    public ResponseEntity<List<Material>> getMaterialsByAuthor(@PathVariable int authorId) {
-        List<Material> materials = materialService.getMaterialsByAuthorId(authorId);
-        return ResponseEntity.ok(materials);
+    @GetMapping("/admin")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<List<Material>> getAllMaterialsForAdmin() {
+        return ResponseEntity.ok(coordinator.getAllMaterials());
     }
 
     @PostMapping("/admin")
     @PreAuthorize("hasRole('admin')")
     public ResponseEntity<Material> createMaterialByAdmin(@RequestBody Material material) {
-        Material createdMaterial = materialService.createMaterial(material);
-        return ResponseEntity.ok(createdMaterial);
+        return ResponseEntity.ok(coordinator.createMaterialWithAudit(material));
     }
 
     @PutMapping("/admin/{materialId}")
     @PreAuthorize("hasRole('admin')")
     public ResponseEntity<Material> updateMaterialByAdmin(@PathVariable int materialId, @RequestBody Material material) {
-        Material updatedMaterial = materialService.updateMaterial(materialId, material);
-        return ResponseEntity.ok(updatedMaterial);
+        return ResponseEntity.ok(coordinator.updateMaterial(materialId, material));
     }
 
     @DeleteMapping("/admin/{materialId}")
     @PreAuthorize("hasRole('admin')")
     public ResponseEntity<Void> deleteMaterialByAdmin(@PathVariable int materialId) {
-        materialService.deleteMaterial(materialId);
+        coordinator.deleteMaterial(materialId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/auditor/{materialId}/status")
+    @PreAuthorize("hasRole('auditor')")
+    public ResponseEntity<Audit> updateMaterialStatus(@PathVariable int materialId, @RequestParam String status) {
+        return ResponseEntity.ok(coordinator.updateMaterialStatusWithAudit(materialId, status));
     }
 }
