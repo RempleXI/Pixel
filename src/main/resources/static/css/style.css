@@ -52,13 +52,55 @@ form button {
 }
 
 footer {
-  text-align: center;
-  padding: 10px 20px;
-  background-color: #333;
-  color: white;
-  position: fixed;
-  width: 100%;
-  bottom: 0;
+    text-align: center;
+    padding: 10px 20px;
+    background-color: #333;
+    color: white;
+    position: fixed;
+    width: 100%;
+    bottom: 0;
+}
+
+/* 素材详情页特定样式 */
+.material-detail header {
+    background-color: #1a1a1a;
+    padding: 1rem;
+}
+
+.material-detail .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.material-detail .header-content h1 {
+    margin-right: auto;
+}
+
+.material-detail .header-content .back-button {
+    margin-left: auto;
+}
+
+.material-detail header h1 {
+    color: white;
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.material-detail .back-button {
+    background-color: #444;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.material-detail .back-button:hover {
+    background-color: #555;
 }
 /* 添加表格样式 */
 table {
@@ -119,4 +161,79 @@ button#updateButton,
 button#deleteButton {
   background-color: #007bff;
   margin-bottom: 0;
+}
+
+.btn {
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.btn-back {
+  background-color: #6c757d;
+}
+
+.btn:hover, .btn-back:hover {
+  opacity: 0.8;
+}
+
+/* 分类容器样式 */
+.category-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.category-btn {
+  background-color: #4CAF50;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+/* 素材容器样式 */
+.material-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.material-card {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 15px;
+  width: 200px;
+}
+
+.material-card img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+/* 分类页素材容器样式 */
+.materials-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.materials-grid .material-card {
+  width: 200px;
 }
