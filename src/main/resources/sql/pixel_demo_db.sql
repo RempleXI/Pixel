@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS audit (
                                         audit_id INT AUTO_INCREMENT PRIMARY KEY,
                                         material_id INT NOT NULL,
                                         auditor_id INT NOT NULL,
-                                        status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+                                        status ENUM('pending', 'published', 'archived') DEFAULT 'pending',
                                         audit_time DATETIME DEFAULT CURRENT_TIMESTAMP,
                                         FOREIGN KEY (material_id) REFERENCES material(material_id),
                                         FOREIGN KEY (auditor_id) REFERENCES account(account_id)

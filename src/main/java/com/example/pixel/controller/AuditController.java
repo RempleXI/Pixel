@@ -30,7 +30,6 @@ public class AuditController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('auditor')")
     public ResponseEntity<List<Audit>> getAllAudits() {
         return ResponseEntity.ok(auditService.getAllAudits());
     }

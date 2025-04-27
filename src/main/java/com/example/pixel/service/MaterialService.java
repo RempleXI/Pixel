@@ -38,7 +38,8 @@ public class MaterialService {
             material.setFileSize(0L);
         }
 
-        return coordinator.createMaterialWithAudit(material);
+        materialMapper.insert(material);
+        return material;
     }
 
     public Material updateMaterial(int materialId, Material material) {
@@ -49,7 +50,7 @@ public class MaterialService {
 
         material.setMaterialId(materialId);
         material.setAuthorId(existing.getAuthorId());
-        material.setUploadTime(existing.getUploadTime());
+        material.setUploadTime(LocalDateTime.now());
 
         if (material.getFile() != null) {
             material.setFileSize((long) material.getFile().length);

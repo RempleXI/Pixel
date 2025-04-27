@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Service
@@ -23,14 +24,22 @@ public class MaterialAuditCoordinatorImpl implements MaterialAuditCoordinator {
     @Override
     public Material createMaterialWithAudit(Material material) {
         Material created = materialService.createMaterial(material);
-        auditService.updateAuditStatusByMaterialId(created.getMaterialId(), "pending");
+        try {
+            // Skip audit creation if not needed or handle failure gracefully
+            auditService.updateAuditStatusByMaterialId(created.getMaterialId(), "pending");
+        } catch (Exception e) {
+            // Log error but continue with material creation
+            System.err.println("Failed to create audit record: " + e.getMessage());
+        }
         return created;
     }
 
     @Override
     public Audit updateMaterialStatusWithAudit(int materialId, String status) {
-        String auditStatus = "published".equals(status) ? "approved" : "rejected";
-        return auditService.updateAuditStatusByMaterialId(materialId, auditStatus);
+        if (!Arrays.asList("published", "archived").contains(status)) {
+            throw new IllegalArgumentException("无效的状态值");
+        }
+        return auditService.updateAuditStatusByMaterialId(materialId, status);
     }
 
     @Override
@@ -51,5 +60,10 @@ public class MaterialAuditCoordinatorImpl implements MaterialAuditCoordinator {
     @Override
     public List<Material> getAllMaterials() {
         return materialService.getAllMaterials();
+    }
+
+    @Override
+    public java.util.List<com.example.pixel.entity.MaterialCategory> getAllCategories() {
+        return materialService.getAllCategories();
     }
 }

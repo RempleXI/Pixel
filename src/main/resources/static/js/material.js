@@ -57,8 +57,11 @@ function loadCategories() {
     });
   })
   .catch(error => {
-    console.error('Error:', error);
-    alert('加载分类失败');
+    let permissions = localStorage.getItem('permissions');
+    if (permissions === 'user') {
+      console.error('Error:', error);
+      alert('加载分类失败');
+    }
   });
 }
 
@@ -100,10 +103,14 @@ function handleMaterialSubmit() {
     alert('操作成功');
     window.location.reload();
   })
-  .catch(error => {
-    console.error('Error:', error);
-    alert(error.message);
-  });
+    .catch(error => {
+        console.error('Error:', error);
+        if (error.message.includes('无权')) {
+            alert('无权更改');
+        } else {
+            alert('操作失败');
+        }
+    });
 }
 
 function loadMaterials(currentAccountId, permissions) {
@@ -112,35 +119,54 @@ function loadMaterials(currentAccountId, permissions) {
     url += `?authorId=${currentAccountId}`;
   }
 
-  fetch(url, {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  })
-  .then(response => response.json())
-  .then(materials => {
+  Promise.all([
+    fetch(url, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    }),
+    fetch('/api/audits', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+  ])
+  .then(responses => Promise.all(responses.map(res => res.json())))
+  .then(([materials, audits]) => {
     const tableBody = document.getElementById('materialTable').getElementsByTagName('tbody')[0];
     tableBody.innerHTML = '';
 
     materials.forEach(material => {
+      const audit = audits.find(a => a.materialId === material.materialId);
+      const status = audit ? audit.status : 'pending';
+      
       const row = tableBody.insertRow();
       row.insertCell(0).innerText = material.materialId;
       row.insertCell(1).innerText = material.title;
       row.insertCell(2).innerText = material.categoryId;
       row.insertCell(3).innerText = material.authorId;
-      row.insertCell(4).innerText = material.status;
+      row.insertCell(4).innerText = status;
 
       const cell = row.insertCell(5);
       
-      // 添加更新按钮
-      const updateButton = document.createElement('button');
-      updateButton.innerText = '更新';
-      updateButton.onclick = () => updateMaterial(material.materialId);
-      cell.appendChild(updateButton);
+      // 普通用户只能对自己创建的素材显示操作按钮
+      if ((permissions === 'user' || permissions === null) && material.authorId == currentAccountId) {
+        console.log('显示操作按钮给用户，当前权限:', permissions, '素材作者ID:', material.authorId, '当前用户ID:', currentAccountId);
+        const updateButton = document.createElement('button');
+        updateButton.innerText = '更新';
+        updateButton.onclick = () => updateMaterial(material.materialId);
+        cell.appendChild(updateButton);
 
-      // 管理员显示删除按钮
-      if (permissions === 'admin') {
+        const deleteButton = document.createElement('button');
+        deleteButton.innerText = '删除';
+        deleteButton.onclick = () => deleteMaterial(material.materialId);
+        cell.appendChild(deleteButton);
+      }
+      
+      // 管理员仅显示删除按钮
+      else if (permissions === 'admin') {
         const deleteButton = document.createElement('button');
         deleteButton.innerText = '删除';
         deleteButton.onclick = () => deleteMaterial(material.materialId);
@@ -148,7 +174,7 @@ function loadMaterials(currentAccountId, permissions) {
       }
 
       // 审核员显示状态切换按钮
-      if (permissions === 'auditor') {
+      else if (permissions === 'auditor') {
         const publishButton = document.createElement('button');
         publishButton.innerText = '上架';
         publishButton.onclick = () => toggleMaterialStatus(material.materialId, 'published');
@@ -193,34 +219,44 @@ function deleteMaterial(materialId) {
     return;
   }
 
-  fetch(`/api/materials/admin/${materialId}`, {
+  const permissions = localStorage.getItem('permissions');
+  const currentUserId = localStorage.getItem('currentAccountId');
+  let url = `/api/materials/admin/${materialId}`;
+  
+  if (permissions === 'user') {
+    url = `/api/materials/${materialId}`;
+  }
+
+  console.log('删除调试信息:');
+  console.log('当前用户ID:', currentUserId);
+  console.log('请求URL:', url);
+  console.log('权限:', permissions);
+
+  fetch(url, {
     method: 'DELETE',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'X-Current-User': currentUserId
     }
   })
   .then(response => {
+    console.log('响应状态:', response.status);
     if (!response.ok) {
       return response.json().then(errorData => {
+        console.error('删除错误详情:', errorData);
         throw new Error(errorData.message || '删除失败');
       });
     }
     alert('删除成功');
     window.location.reload();
   })
-  .catch(error => {
-    console.error('Error:', error);
-    alert(error.message);
-  });
+    .catch(error => {
+        console.error('删除操作错误:', error);
+        alert('操作失败');
+    });
 }
 
 function toggleMaterialStatus(materialId, status) {
-  // 映射前端状态到审核状态
-  const auditStatus = {
-    'published': 'approved',
-    'archived': 'rejected'
-  }[status];
-  
   fetch(`/api/materials/auditor/${materialId}/status?status=${status}`, {
     method: 'PUT',
     headers: {

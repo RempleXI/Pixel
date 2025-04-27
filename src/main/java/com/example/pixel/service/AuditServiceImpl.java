@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuditServiceImpl implements AuditService {
 
     private final AuditMapper auditMapper;
@@ -26,7 +28,7 @@ public class AuditServiceImpl implements AuditService {
     @Override
     public Audit updateAuditStatus(Integer auditId, String status) {
         // 验证状态值
-        if (!Collections.unmodifiableList(Arrays.asList("pending", "approved", "rejected")).contains(status)) {
+        if (!Collections.unmodifiableList(Arrays.asList("pending", "published", "archived")).contains(status)) {
             throw new IllegalArgumentException("无效的审核状态");
         }
 
@@ -55,7 +57,7 @@ public class AuditServiceImpl implements AuditService {
     @Override
     public Audit updateAuditStatusByMaterialId(Integer materialId, String status) {
         // 验证状态值
-        if (!Collections.unmodifiableList(Arrays.asList("pending", "approved", "rejected")).contains(status)) {
+        if (!Collections.unmodifiableList(Arrays.asList("pending", "published", "archived")).contains(status)) {
             throw new IllegalArgumentException("无效的审核状态");
         }
 

@@ -15,7 +15,7 @@ public interface MaterialMapper {
     void insert(Material material);
 
     @Update("UPDATE material SET title=#{title}, category_id=#{categoryId}, description=#{description}, " +
-            "file_size=#{fileSize} WHERE material_id=#{materialId}")
+            "file_size=#{fileSize}, upload_time=#{uploadTime} WHERE material_id=#{materialId}")
     void update(Material material);
 
     @Delete("DELETE FROM material WHERE material_id=#{materialId}")
@@ -24,7 +24,7 @@ public interface MaterialMapper {
     @Select("SELECT * FROM material WHERE material_id=#{materialId}")
     Material selectById(int materialId);
 
-    @Select("SELECT * FROM material")
+    @Select("SELECT m.*, a.status FROM material m LEFT JOIN audit a ON m.material_id = a.material_id")
     List<Material> selectAll();
 
     @Select("SELECT * FROM material_category")

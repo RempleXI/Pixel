@@ -28,8 +28,8 @@ document.getElementById('registerForm').addEventListener('submit', function(even
     .then(data => {
         alert('注册成功');  // 显示注册成功通知
         console.log('注册.成功:', data);
-        localStorage.setItem('isLoggedIn', 'true');  // 设置登录状态
-        localStorage.setItem('permissions', JSON.stringify(permissions));
+            localStorage.setItem('isLoggedIn', 'true');  // 设置登录状态
+        localStorage.setItem('permissions', data.permissions || 'user');  // 默认权限为user
         localStorage.setItem('currentAccountId', data.accountId);
         window.location.href = '/';  // 注册成功后跳转到主页
     })

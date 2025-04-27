@@ -55,7 +55,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return response.json();
           })
           .then(data => {
-            alert('账户操作成功');
             console.log('账户操作成功:', data);
             window.location.reload();
           })

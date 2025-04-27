@@ -12,4 +12,6 @@ public interface MaterialAuditCoordinator {
     void deleteMaterial(int materialId);
     Material getMaterialById(int materialId);
     List<Material> getAllMaterials();
+    
+    java.util.List<com.example.pixel.entity.MaterialCategory> getAllCategories();
 }
