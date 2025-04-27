@@ -152,7 +152,7 @@ function loadMaterials(currentAccountId, permissions) {
       const cell = row.insertCell(5);
       
       // 普通用户只能对自己创建的素材显示操作按钮
-      if ((permissions === 'user' || permissions === null) && material.authorId == currentAccountId) {
+      if ((permissions === 'user' || permissions === null) && parseInt(material.authorId) === parseInt(currentAccountId)) {
         console.log('显示操作按钮给用户，当前权限:', permissions, '素材作者ID:', material.authorId, '当前用户ID:', currentAccountId);
         const updateButton = document.createElement('button');
         updateButton.innerText = '更新';
