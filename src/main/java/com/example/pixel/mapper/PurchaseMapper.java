@@ -6,20 +6,20 @@ import java.util.List;
 
 @Mapper
 public interface PurchaseMapper {
-    @Insert("INSERT INTO purchases(account_id, material_id, purchase_date) " +
+    @Insert("INSERT INTO purchase(account_id, material_id, purchase_time) " +
             "VALUES(#{accountId}, #{materialId}, NOW())")
-    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Options(useGeneratedKeys = true, keyProperty = "purchaseId")
     void insertPurchase(Purchase purchase);
 
-    @Select("SELECT * FROM purchases WHERE id = #{id}")
+    @Select("SELECT * FROM purchase WHERE purchase_id = #{id}")
     Purchase selectPurchaseById(Long id);
 
-    @Select("SELECT * FROM purchases WHERE account_id = #{accountId}")
+    @Select("SELECT * FROM purchase WHERE account_id = #{accountId}")
     List<Purchase> selectPurchasesByAccountId(Long accountId);
 
-    @Select("SELECT * FROM purchases WHERE material_id = #{materialId}")
+    @Select("SELECT * FROM purchase WHERE material_id = #{materialId}")
     List<Purchase> selectPurchasesByMaterialId(Long materialId);
 
-    @Delete("DELETE FROM purchases WHERE id = #{id}")
+    @Delete("DELETE FROM purchase WHERE purchase_id = #{id}")
     void deletePurchase(Long id);
 }

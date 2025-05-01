@@ -33,8 +33,7 @@ async function loadMaterialDetails(materialId) {
         
         document.getElementById('material-title').textContent = material.title;
         document.getElementById('material-name').textContent = material.title;
-        const imagePath = material.filePath ? `/uploads/${material.filePath}` : '/favicon.ico';
-        document.getElementById('material-image').src = imagePath;
+        document.getElementById('material-image').src = material.filePath ? `/uploads/${material.filePath}` : '/favicon.ico';
         document.getElementById('material-image').onerror = function() {
             this.src = '/favicon.ico';
         };
@@ -94,13 +93,30 @@ async function loadComments(materialId) {
         const container = document.getElementById('comments-container');
         container.innerHTML = '';
         
+
+        
         comments.forEach(comment => {
             const commentDiv = document.createElement('div');
             commentDiv.className = 'comment';
+            
+            // 获取用户名，优先使用username，没有则显示"匿名用户"
+            const username = comment.username || comment.account?.username || '匿名用户';
+            
+            // 格式化时间，处理可能的无效日期
+            let commentTime = '未知时间';
+            try {
+                const date = new Date(comment.commentTime || comment.createdAt);
+                if (!isNaN(date.getTime())) {
+                    commentTime = date.toLocaleString();
+                }
+            } catch (e) {
+                console.error('日期格式化错误:', e);
+            }
+            
             commentDiv.innerHTML = `
                 <div class="comment-header">
-                    <strong>${comment.authorName}</strong>
-                    <span>${new Date(comment.createdAt).toLocaleString()}</span>
+                    <strong>${username}</strong>
+                    <span>${commentTime}</span>
                 </div>
                 <div class="comment-content">${comment.content}</div>
             `;
@@ -177,6 +193,16 @@ async function submitComment(materialId) {
         
         document.getElementById('comment-input').value = '';
         loadComments(materialId);
+        
+        // 添加成功提示
+        alert('评论发布成功！');
+        console.log('评论发布成功:', {
+            materialId: materialId,
+            accountId: accountId,
+            commentId: responseData.id,
+            timestamp: new Date().toISOString()
+        });
+        
         return responseData;
     } catch (error) {
         console.error('提交评论失败:', error);

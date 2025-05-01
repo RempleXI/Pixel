@@ -2,6 +2,8 @@ package com.example.pixel.controller;
 
 import com.example.pixel.entity.Comment;
 import com.example.pixel.service.CommentService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -9,6 +11,7 @@ import java.util.List;
 @RequestMapping("/api/comments")
 public class CommentController {
 
+    private static final Logger logger = LoggerFactory.getLogger(CommentController.class);
     private final CommentService commentService;
 
     public CommentController(CommentService commentService) {
@@ -30,7 +33,19 @@ public class CommentController {
             throw new IllegalArgumentException("用户ID不能为空");
         }
         
-        return commentService.createComment(comment);
+        logger.info("创建评论 - 用户ID: {}, 素材ID: {}, 内容长度: {}", 
+            comment.getAccountId(), 
+            comment.getMaterialId(),
+            comment.getContent().length());
+        
+        Comment createdComment = commentService.createComment(comment);
+        
+        logger.info("评论创建成功 - 评论ID: {}, 用户ID: {}, 素材ID: {}", 
+            createdComment.getCommentId(),
+            createdComment.getAccountId(),
+            createdComment.getMaterialId());
+            
+        return createdComment;
     }
 
     @GetMapping("/{id}")
