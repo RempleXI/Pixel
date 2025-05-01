@@ -2,6 +2,8 @@ package com.example.pixel.service;
 
 import com.example.pixel.entity.Comment;
 import com.example.pixel.mapper.CommentMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -58,17 +60,37 @@ public class CommentServiceImpl implements CommentService {
 
     @Override
     public boolean hasDeletePermission(Long commentId, Long currentAccountId, String permissions) {
-        // 获取评论信息
-        Comment comment = getCommentById(commentId);
-        
-        if (currentAccountId == null || permissions == null) {
+        try {
+            // 获取评论信息
+            Comment comment = getCommentById(commentId);
+            System.out.println("验证评论权限 - 评论ID: " + commentId + ", 评论所有者ID: " + comment.getAccountId() + ", 当前用户ID: " + currentAccountId);
+            
+            if (currentAccountId == null || permissions == null) {
+                System.out.println("权限验证失败 - 缺少必要参数");
+                return false;
+            }
+            
+            // 解析权限列表
+            List<String> permissionList;
+            try {
+                permissionList = new ObjectMapper().readValue(permissions, new TypeReference<List<String>>() {});
+            } catch (Exception e) {
+                System.out.println("权限解析异常 - 使用字符串匹配: " + permissions);
+                boolean isAdmin = permissions.contains("\"admin\"") || permissions.contains("admin");
+                boolean isOwner = getCommentById(commentId).getAccountId().equals(currentAccountId.intValue());
+                System.out.println("直接匹配结果 - 是管理员: " + isAdmin + ", 是所有者: " + isOwner);
+                return isAdmin || isOwner;
+            }
+            
+            boolean isAdmin = permissionList.contains("admin");
+            boolean isOwner = comment.getAccountId().equals(currentAccountId.intValue());
+            
+            System.out.println("权限验证结果 - 是管理员: " + isAdmin + ", 是所有者: " + isOwner);
+            return isAdmin || isOwner;
+        } catch (Exception e) {
+            System.out.println("权限验证异常: " + e.getMessage());
             return false;
         }
-        
-        boolean isAdmin = permissions.contains("admin");
-        
-        // 检查是否为管理员或评论作者
-        return isAdmin || comment.getAccountId().equals(currentAccountId);
     }
 
     @Override

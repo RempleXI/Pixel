@@ -11,11 +11,12 @@ public interface CommentMapper {
     @Options(useGeneratedKeys = true, keyProperty = "commentId")
     void insertComment(Comment comment);
 
-    @Select("SELECT c.*, a.username as authorName FROM comment c " +
+    @Select("SELECT c.*, a.username as authorName, c.account_id as accountId FROM comment c " +
             "LEFT JOIN account a ON c.account_id = a.account_id " +
             "WHERE c.comment_id = #{id}")
     @Results({
         @Result(property = "commentId", column = "comment_id"),
+        @Result(property = "accountId", column = "account_id"),
         @Result(property = "account.username", column = "authorName")
     })
     Comment selectCommentById(Long id);

@@ -120,7 +120,15 @@ async function loadComments(materialId) {
                 </div>
                 <div class="comment-content">
                     ${comment.content}
-                    ${(localStorage.getItem('permissions') && localStorage.getItem('permissions').includes('admin')) || comment.accountId == localStorage.getItem('currentAccountId') ?
+                    ${(() => {
+                        try {
+                            const perms = JSON.parse(localStorage.getItem('permissions') || '[]');
+                            return (Array.isArray(perms) && perms.includes('admin')) || comment.accountId == localStorage.getItem('currentAccountId');
+                        } catch (e) {
+                            const permStr = localStorage.getItem('permissions') || '';
+                            return permStr.includes('admin') || comment.accountId == localStorage.getItem('currentAccountId');
+                        }
+                    })() ?
                     `<button class="delete-comment-btn" data-comment-id="${comment.commentId}">删除</button>` : ''}
                 </div>
             `;
@@ -146,14 +154,66 @@ async function loadComments(materialId) {
     }
 }
 
+// 检查评论所有者
+async function checkCommentOwner(commentId, accountId) {
+    try {
+        console.log('正在验证评论所有者', {commentId, accountId});
+        const response = await fetch(`/api/comments/${commentId}`);
+        if (!response.ok) {
+            throw new Error('获取评论信息失败');
+        }
+        const comment = await response.json();
+        console.log('获取到的评论信息:', comment);
+        console.log('比较结果:', {
+            '评论所有者ID': comment.accountId, 
+            '当前用户ID': accountId,
+            '是否匹配': comment.accountId == accountId
+        });
+        return comment.accountId == accountId;
+    } catch (error) {
+        console.error('检查评论所有者失败:', error);
+        return false;
+    }
+}
+
 // 删除评论
 async function deleteComment(commentId) {
     try {
-        const response = await fetch(`/api/comments/${commentId}?currentAccountId=${localStorage.getItem('currentAccountId')}&permissions=${encodeURIComponent(localStorage.getItem('permissions') || '')}`, {
+        // 获取并验证权限信息
+        const currentAccountId = localStorage.getItem('currentAccountId');
+        if (!currentAccountId) {
+            throw new Error('用户未登录');
+        }
+
+        // 处理permissions字段，兼容字符串和数组格式
+        let permissions;
+        try {
+            permissions = JSON.parse(localStorage.getItem('permissions') || '[]');
+        } catch (e) {
+            // 如果不是JSON格式，转换为数组
+            const permStr = localStorage.getItem('permissions') || '';
+            permissions = permStr ? [permStr] : [];
+        }
+
+        // 验证参数
+        if (!commentId || isNaN(commentId)) {
+            throw new Error('无效的评论ID');
+        }
+
+        // 检查是否是评论所有者或管理员
+        const isAdmin = permissions.includes('admin');
+        const isOwner = await checkCommentOwner(commentId, currentAccountId);
+        
+        if (!isAdmin && !isOwner) {
+            throw new Error('您没有权限删除此评论');
+        }
+
+        const numericAccountId = parseInt(currentAccountId);
+        const response = await fetch(`/api/comments/${commentId}?currentAccountId=${numericAccountId}&permissions=${encodeURIComponent(JSON.stringify(permissions))}`, {
             method: 'DELETE',
             headers: {
-                'Authorization': localStorage.getItem('token') || ''
-            },
+                'Authorization': 'Bearer ' + (localStorage.getItem('token') || '')
+            }
         });
         
         const result = await response.text();
