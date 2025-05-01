@@ -4,6 +4,8 @@ import com.example.pixel.entity.Comment;
 import com.example.pixel.service.CommentService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -64,9 +66,9 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteComment(@PathVariable Long id, 
-                           @RequestParam Long currentAccountId,
-                           @RequestParam String permissions) {
+    public ResponseEntity<String> deleteComment(@PathVariable Long id,
+                                                @RequestParam Long currentAccountId,
+                                                @RequestParam String permissions) {
         try {
             // 验证权限
             if (!commentService.hasDeletePermission(id, currentAccountId, permissions)) {
