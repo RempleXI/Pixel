@@ -9,4 +9,5 @@ public interface CommentService {
     List<Comment> getCommentsByMaterialId(Long materialId);
     Comment updateComment(Long id, Comment comment);
     void deleteComment(Long id);
+    boolean hasDeletePermission(Long commentId, Long currentAccountId, String permissions);
 }

@@ -118,12 +118,53 @@ async function loadComments(materialId) {
                     <strong>${username}</strong>
                     <span>${commentTime}</span>
                 </div>
-                <div class="comment-content">${comment.content}</div>
+                <div class="comment-content">
+                    ${comment.content}
+                    ${(localStorage.getItem('permissions') && localStorage.getItem('permissions').includes('admin')) || comment.accountId == localStorage.getItem('currentAccountId') ?
+                    `<button class="delete-comment-btn" data-comment-id="${comment.commentId}">删除</button>` : ''}
+                </div>
             `;
+            
+            // 添加删除按钮事件
+            const deleteBtn = commentDiv.querySelector('.delete-comment-btn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', async () => {
+                    try {
+                        if (confirm('确定要删除这条评论吗？')) {
+                            await deleteComment(deleteBtn.dataset.commentId);
+                            loadComments(materialId);
+                        }
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+            }
             container.appendChild(commentDiv);
         });
     } catch (error) {
         console.error('加载评论失败:', error);
+    }
+}
+
+// 删除评论
+async function deleteComment(commentId) {
+    try {
+        const response = await fetch(`/api/comments/${commentId}?currentAccountId=${localStorage.getItem('currentAccountId')}&permissions=${encodeURIComponent(localStorage.getItem('permissions') || '')}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': localStorage.getItem('token') || ''
+            },
+        });
+        
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || '删除评论失败');
+        }
+        
+        return await response.json();
+    } catch (error) {
+        console.error('删除评论失败:', error);
+        throw error;
     }
 }
 

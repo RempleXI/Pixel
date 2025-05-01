@@ -57,6 +57,21 @@ public class CommentServiceImpl implements CommentService {
     }
 
     @Override
+    public boolean hasDeletePermission(Long commentId, Long currentAccountId, String permissions) {
+        // 获取评论信息
+        Comment comment = getCommentById(commentId);
+        
+        if (currentAccountId == null || permissions == null) {
+            return false;
+        }
+        
+        boolean isAdmin = permissions.contains("admin");
+        
+        // 检查是否为管理员或评论作者
+        return isAdmin || comment.getAccountId().equals(currentAccountId);
+    }
+
+    @Override
     public void deleteComment(Long id) {
         commentMapper.deleteComment(id);
     }

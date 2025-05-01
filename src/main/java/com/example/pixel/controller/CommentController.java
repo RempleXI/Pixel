@@ -64,7 +64,21 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteComment(@PathVariable Long id) {
-        commentService.deleteComment(id);
+    public void deleteComment(@PathVariable Long id,
+                           @RequestHeader("Authorization") String token) {
+        // 从token解析currentAccountId和permissions
+        Long currentAccountId = getAccountIdFromToken(token);
+        String permissions = getPermissionsFromToken(token);
+        try {
+            // 验证权限
+            if (!commentService.hasDeletePermission(id, currentAccountId, permissions)) {
+                throw new SecurityException("没有删除评论的权限");
+            }
+            commentService.deleteComment(id);
+            logger.info("评论删除成功 - 评论ID: {}", id);
+        } catch (Exception e) {
+            logger.error("删除评论失败 - 评论ID: {}, 错误: {}", id, e.getMessage());
+            throw e;
+        }
     }
 }
