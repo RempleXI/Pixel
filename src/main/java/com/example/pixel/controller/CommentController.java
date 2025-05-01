@@ -64,21 +64,22 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteComment(@PathVariable Long id,
-                           @RequestHeader("Authorization") String token) {
-        // 从token解析currentAccountId和permissions
-        Long currentAccountId = getAccountIdFromToken(token);
-        String permissions = getPermissionsFromToken(token);
+    public ResponseEntity<String> deleteComment(@PathVariable Long id, 
+                           @RequestParam Long currentAccountId,
+                           @RequestParam String permissions) {
         try {
             // 验证权限
             if (!commentService.hasDeletePermission(id, currentAccountId, permissions)) {
-                throw new SecurityException("没有删除评论的权限");
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("没有删除评论的权限");
             }
             commentService.deleteComment(id);
             logger.info("评论删除成功 - 评论ID: {}", id);
+            return ResponseEntity.ok("评论删除成功");
         } catch (Exception e) {
             logger.error("删除评论失败 - 评论ID: {}, 错误: {}", id, e.getMessage());
-            throw e;
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(e.getMessage());
         }
     }
 }

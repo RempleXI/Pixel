@@ -156,12 +156,11 @@ async function deleteComment(commentId) {
             },
         });
         
+        const result = await response.text();
         if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || '删除评论失败');
+            throw new Error(result || '删除评论失败');
         }
-        
-        return await response.json();
+        return result;
     } catch (error) {
         console.error('删除评论失败:', error);
         throw error;
