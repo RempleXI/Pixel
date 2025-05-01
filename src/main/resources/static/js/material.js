@@ -34,6 +34,14 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // 加载素材列表
+  // 监听分类选择变化
+  document.getElementById('category').addEventListener('change', function() {
+    const categoryId = this.value;
+    console.log('分类选择变化，categoryId:', categoryId);
+    loadMaterials(currentAccountId, permissions, categoryId);
+  });
+
+  // 初始加载所有素材
   loadMaterials(currentAccountId, permissions);
 });
 
@@ -113,11 +121,15 @@ function handleMaterialSubmit() {
     });
 }
 
-function loadMaterials(currentAccountId, permissions) {
+function loadMaterials(currentAccountId, permissions, categoryId) {
   let url = '/api/materials';
   if (permissions === 'user') {
     url += `?authorId=${currentAccountId}`;
   }
+  if (categoryId) {
+    url += (url.includes('?') ? '&' : '?') + `categoryId=${categoryId}`;
+  }
+  console.log('请求URL:', url);
 
   Promise.all([
     fetch(url, {

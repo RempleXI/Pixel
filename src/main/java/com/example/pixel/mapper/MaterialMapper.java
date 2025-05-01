@@ -27,6 +27,9 @@ public interface MaterialMapper {
     @Select("SELECT m.*, a.status FROM material m LEFT JOIN audit a ON m.material_id = a.material_id")
     List<Material> selectAll();
 
+    @Select("SELECT m.*, a.status FROM material m LEFT JOIN audit a ON m.material_id = a.material_id WHERE m.category_id=#{categoryId}")
+    List<Material> selectByCategoryId(int categoryId);
+
     @Select("SELECT * FROM material_category")
     List<MaterialCategory> selectAllCategories();
 }

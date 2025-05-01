@@ -52,55 +52,54 @@ form button {
 }
 
 footer {
-    text-align: center;
-    padding: 10px 20px;
-    background-color: #333;
-    color: white;
-    position: fixed;
-    width: 100%;
-    bottom: 0;
+  text-align: center;
+  padding: 10px 20px;
+  background-color: #333;
+  color: white;
+  position: fixed;
+  width: 100%;
+  bottom: 0;
 }
 
 /* 素材详情页特定样式 */
 .material-detail header {
-    background-color: #1a1a1a;
-    padding: 1rem;
+  background-color: #1a1a1a;
+  padding: 1rem;
 }
 
 .material-detail .header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    padding: 1rem;
-    box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 1rem;
+  box-sizing: border-box;
 }
 
 .material-detail .header-content h1 {
-    margin-right: auto;
+  margin-right: auto;
 }
 
 .material-detail .header-content .back-button {
-    margin-left: auto;
+  margin-left: auto;
 }
 
 .material-detail header h1 {
-    color: white;
-    margin: 0;
-    font-size: 1.5rem;
+  color: white;
+  margin: 0;
 }
 
 .material-detail .back-button {
-    background-color: #444;
-    color: white;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
+  background-color: #444;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
 }
 
 .material-detail .back-button:hover {
-    background-color: #555;
+  background-color: #555;
 }
 /* 添加表格样式 */
 table {
@@ -354,11 +353,11 @@ button#deleteButton {
   .comments-section {
     padding: 0 0.5rem;
   }
-  
+
   .comment-form {
     padding: 1rem;
   }
-  
+
   .comment {
     padding: 1rem;
   }

@@ -105,7 +105,10 @@ public class MaterialController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Material>> getAllMaterials() {
+    public ResponseEntity<List<Material>> getAllMaterials(@RequestParam(required = false) Integer categoryId) {
+        if (categoryId != null) {
+            return ResponseEntity.ok(coordinator.getMaterialsByCategory(categoryId));
+        }
         return ResponseEntity.ok(coordinator.getAllMaterials());
     }
 

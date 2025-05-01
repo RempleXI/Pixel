@@ -63,6 +63,11 @@ public class MaterialAuditCoordinatorImpl implements MaterialAuditCoordinator {
     }
 
     @Override
+    public List<Material> getMaterialsByCategory(int categoryId) {
+        return materialService.getMaterialsByCategory(categoryId);
+    }
+
+    @Override
     public java.util.List<com.example.pixel.entity.MaterialCategory> getAllCategories() {
         return materialService.getAllCategories();
     }

@@ -78,6 +78,10 @@ public class MaterialService {
         return materialMapper.selectAll();
     }
 
+    public List<Material> getMaterialsByCategory(int categoryId) {
+        return materialMapper.selectByCategoryId(categoryId);
+    }
+
     public Material updateMaterialStatus(int materialId, String status) {
         if (!Arrays.asList("published", "archived").contains(status)) {
             throw new RuntimeException("无效的状态值");
