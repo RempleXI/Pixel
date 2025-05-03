@@ -97,4 +97,9 @@ public class CommentServiceImpl implements CommentService {
     public void deleteComment(Long id) {
         commentMapper.deleteComment(id);
     }
+
+    @Override
+    public void deleteCommentsByMaterialId(Long materialId) {
+        commentMapper.deleteCommentsByMaterialId(materialId);
+    }
 }

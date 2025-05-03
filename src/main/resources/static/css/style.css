@@ -1,7 +1,38 @@
 body {
   font-family: Arial, sans-serif;
 }
+/* 状态显示样式 */
+.status-cell {
+  font-weight: bold;
+  text-align: center;
+}
 
+.status-published {
+  color: #28a745; /* 绿色 */
+  background-color: #e6ffed;
+}
+
+.status-pending {
+  color: #6c757d; /* 深灰色 */
+  background-color: #f8f9fa;
+}
+
+.status-archived {
+  color: #dc3545; /* 红色 */
+  background-color: #ffe6e6;
+}
+
+/* 按钮样式 */
+button {
+  margin: 0 5px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.8;
+}
 header {
   display: flex;
   justify-content: space-between;

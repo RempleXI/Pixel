@@ -159,7 +159,18 @@ function loadMaterials(currentAccountId, permissions, categoryId) {
       row.insertCell(1).innerText = material.title;
       row.insertCell(2).innerText = material.categoryId;
       row.insertCell(3).innerText = material.authorId;
-      row.insertCell(4).innerText = status;
+      
+      // 状态单元格添加样式类
+      const statusCell = row.insertCell(4);
+      statusCell.innerText = status;
+      statusCell.classList.add('status-cell');
+      if (status === 'published') {
+        statusCell.classList.add('status-published');
+      } else if (status === 'pending') {
+        statusCell.classList.add('status-pending');
+      } else if (status === 'archived') {
+        statusCell.classList.add('status-archived');
+      }
 
       const cell = row.insertCell(5);
       
@@ -185,17 +196,29 @@ function loadMaterials(currentAccountId, permissions, categoryId) {
         cell.appendChild(deleteButton);
       }
 
-      // 审核员显示状态切换按钮
+      // 审核员显示状态切换按钮（根据当前状态显示不同按钮）
       else if (permissions === 'auditor') {
-        const publishButton = document.createElement('button');
-        publishButton.innerText = '上架';
-        publishButton.onclick = () => toggleMaterialStatus(material.materialId, 'published');
-        cell.appendChild(publishButton);
+        if (status === 'pending') {
+          const publishButton = document.createElement('button');
+          publishButton.innerText = '上架';
+          publishButton.onclick = () => toggleMaterialStatus(material.materialId, 'published');
+          cell.appendChild(publishButton);
 
-        const archiveButton = document.createElement('button');
-        archiveButton.innerText = '下架';
-        archiveButton.onclick = () => toggleMaterialStatus(material.materialId, 'archived');
-        cell.appendChild(archiveButton);
+          const archiveButton = document.createElement('button');
+          archiveButton.innerText = '下架';
+          archiveButton.onclick = () => toggleMaterialStatus(material.materialId, 'archived');
+          cell.appendChild(archiveButton);
+        } else if (status === 'published') {
+          const archiveButton = document.createElement('button');
+          archiveButton.innerText = '下架';
+          archiveButton.onclick = () => toggleMaterialStatus(material.materialId, 'archived');
+          cell.appendChild(archiveButton);
+        } else if (status === 'archived') {
+          const publishButton = document.createElement('button');
+          publishButton.innerText = '上架';
+          publishButton.onclick = () => toggleMaterialStatus(material.materialId, 'published');
+          cell.appendChild(publishButton);
+        }
       }
     });
   })
@@ -269,10 +292,12 @@ function deleteMaterial(materialId) {
 }
 
 function toggleMaterialStatus(materialId, status) {
+  const currentAccountId = localStorage.getItem('currentAccountId');
   fetch(`/api/materials/auditor/${materialId}/status?status=${status}`, {
     method: 'PUT',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'X-Current-User': currentAccountId
     }
   })
   .then(response => {

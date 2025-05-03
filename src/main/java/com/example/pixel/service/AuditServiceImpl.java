@@ -4,7 +4,9 @@ import com.example.pixel.entity.Audit;
 import com.example.pixel.mapper.AuditMapper;
 import lombok.RequiredArgsConstructor;
 
-import org.springframework.security.core.context.SecurityContextHolder;
+import javax.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,8 +92,17 @@ public class AuditServiceImpl implements AuditService {
     }
 
     private Integer getCurrentAuditorId() {
-        // 从安全上下文中获取当前用户ID
-        return Integer.parseInt(SecurityContextHolder.getContext()
-                .getAuthentication().getName());
+        // 从请求头中获取当前用户ID
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        String userId = request.getHeader("X-Current-User");
+        if (userId == null) {
+            throw new IllegalArgumentException("无效的用户ID");
+        }
+        return Integer.parseInt(userId);
+    }
+
+    @Override
+    public void deleteAuditByMaterialId(Integer materialId) {
+        auditMapper.deleteByMaterialId(materialId);
     }
 }

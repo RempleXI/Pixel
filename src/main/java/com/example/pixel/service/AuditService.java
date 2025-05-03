@@ -9,4 +9,5 @@ public interface AuditService {
     Audit updateAuditStatus(Integer auditId, String status);
     Audit updateAuditStatusByMaterialId(Integer materialId, String status);
     List<Audit> getAllAudits();
+    void deleteAuditByMaterialId(Integer materialId);
 }

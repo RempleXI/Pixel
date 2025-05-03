@@ -36,4 +36,7 @@ public interface CommentMapper {
 
     @Delete("DELETE FROM comment WHERE comment_id = #{id}")
     void deleteComment(Long id);
+
+    @Delete("DELETE FROM comment WHERE material_id = #{materialId}")
+    void deleteCommentsByMaterialId(Long materialId);
 }

@@ -15,11 +15,14 @@ public class MaterialAuditCoordinatorImpl implements MaterialAuditCoordinator {
 
     private MaterialService materialService;
     private final AuditService auditService;
+    private final CommentService commentService;
 
     @Autowired
     public void setMaterialService(MaterialService materialService) {
         this.materialService = materialService;
     }
+
+
 
     @Override
     public Material createMaterialWithAudit(Material material) {
@@ -44,12 +47,32 @@ public class MaterialAuditCoordinatorImpl implements MaterialAuditCoordinator {
 
     @Override
     public Material updateMaterial(int materialId, Material material) {
-        return materialService.updateMaterial(materialId, material);
+        Material updated = materialService.updateMaterial(materialId, material);
+        try {
+            // Reset audit status to pending when user updates material
+            auditService.updateAuditStatusByMaterialId(materialId, "pending");
+        } catch (Exception e) {
+            // Log error but continue with material update
+            System.err.println("Failed to reset audit status: " + e.getMessage());
+        }
+        return updated;
     }
 
     @Override
     public void deleteMaterial(int materialId) {
-        materialService.deleteMaterial(materialId);
+        try {
+            // 1. Delete comments first
+            commentService.deleteCommentsByMaterialId((long)materialId);
+            
+            // 2. Delete audit record
+            auditService.deleteAuditByMaterialId(materialId);
+            
+            // 3. Finally delete material
+            materialService.deleteMaterial(materialId);
+        } catch (Exception e) {
+            System.err.println("Failed to delete material with dependencies: " + e.getMessage());
+            throw e;
+        }
     }
 
     @Override

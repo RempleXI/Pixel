@@ -24,4 +24,7 @@ public interface AuditMapper {
 
     @Select("SELECT * FROM audit")
     List<Audit> selectAll();
+
+    @Delete("DELETE FROM audit WHERE material_id = #{materialId}")
+    void deleteByMaterialId(@Param("materialId") Integer materialId);
 }
