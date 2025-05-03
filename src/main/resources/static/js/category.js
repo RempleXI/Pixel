@@ -35,13 +35,16 @@ function loadCategoryWithId(categoryId) {
             return response.json();
         })
         .then(category => {
-            document.getElementById('category-title').textContent = category.categoryName;
+            // 仅在获取到分类名称时才更新标题
+            if (category && category.categoryName) {
+                document.getElementById('category-title').textContent = category.categoryName;
+            }
             // 加载分类素材
             loadCategoryMaterials(categoryId);
         })
         .catch(error => {
             console.error('获取分类信息失败:', error);
-            document.getElementById('category-title').textContent = '未知分类';
+            // 保持默认标题不变
             loadCategoryMaterials(categoryId);
         });
 }
