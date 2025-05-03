@@ -28,8 +28,14 @@ document.addEventListener('DOMContentLoaded', function() {
 // 加载素材详情
 async function loadMaterialDetails(materialId) {
     try {
-        const response = await fetch(`/api/materials/${materialId}`);
-        const material = await response.json();
+        // 并行加载素材详情和审核状态
+        const [materialResponse, auditResponse] = await Promise.all([
+            fetch(`/api/materials/${materialId}`),
+            fetch(`/api/audits/material/${materialId}`)
+        ]);
+        
+        const material = await materialResponse.json();
+        const audit = await auditResponse.json();
         
         document.getElementById('material-title').textContent = material.title;
         document.getElementById('material-name').textContent = material.title;
@@ -37,6 +43,22 @@ async function loadMaterialDetails(materialId) {
         document.getElementById('material-image').onerror = function() {
             this.src = '/favicon.ico';
         };
+        
+        // 显示审核状态（中文标签+颜色）
+        const statusElement = document.getElementById('material-audit-status');
+        const status = audit?.status || 'unknown';
+        
+        // 状态映射为中文
+        const statusMap = {
+            'published': '上架',
+            'archived': '下架', 
+            'pending': '待审',
+            'unknown': '未知'
+        };
+        
+        // 设置文本和颜色类
+        statusElement.textContent = statusMap[status];
+        statusElement.className = 'audit-status ' + status;
         
         // 加载作者信息
         console.log('正在加载作者信息，作者ID:', material.authorId);
