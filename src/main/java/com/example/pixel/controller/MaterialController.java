@@ -147,4 +147,26 @@ public class MaterialController {
     public ResponseEntity<List<MaterialCategory>> getAllCategories() {
         return ResponseEntity.ok(categoryService.getAllCategories());
     }
+
+    @PostMapping("/categories")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<MaterialCategory> createCategory(@RequestBody MaterialCategory category) {
+        return ResponseEntity.ok(categoryService.createCategory(category));
+    }
+
+    @PutMapping("/categories/{categoryId}")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<MaterialCategory> updateCategory(
+            @PathVariable int categoryId, 
+            @RequestBody MaterialCategory category) {
+        category.setCategoryId(categoryId);
+        return ResponseEntity.ok(categoryService.updateCategory(category));
+    }
+
+    @DeleteMapping("/categories/{categoryId}")
+    @PreAuthorize("hasRole('admin')")
+    public ResponseEntity<Void> deleteCategory(@PathVariable int categoryId) {
+        categoryService.deleteCategory(categoryId);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>分类管理 - Pixel</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/admin-category.js"></script>
+</head>
+<body>
+    <header>
+        <h1>分类管理</h1>
+        <nav>
+            <button onclick="window.location.href='index.html'">返回主页</button>
+        </nav>
+    </header>
+    <main>
+        <form id="categoryForm">
+            <div>
+                <label for="categoryName">分类名称:</label>
+                <input type="text" id="categoryName" required>
+            </div>
+            <div>
+                <label for="tags">标签:</label>
+                <input type="text" id="tags">
+            </div>
+            <input type="hidden" id="categoryId">
+            <button type="submit" id="submitBtn">提交</button>
+            <button type="button" id="cancelBtn" style="display:none;">取消</button>
+        </form>
+
+        <section id="categories">
+            <h3>分类列表</h3>
+            <table id="categoryTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>分类名称</th>
+                        <th>标签</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 分类数据会动态加载到这里 -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <footer>
+        <p>版权所有 &copy; 2025 Pixel</p>
+    </footer>
+</body>
+</html>

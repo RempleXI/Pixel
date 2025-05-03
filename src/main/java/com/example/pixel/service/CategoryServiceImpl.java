@@ -1,7 +1,9 @@
 package com.example.pixel.service;
 
+import com.example.pixel.entity.Material;
 import com.example.pixel.entity.MaterialCategory;
 import com.example.pixel.mapper.CategoryMapper;
+import com.example.pixel.mapper.MaterialMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,8 +27,15 @@ public class CategoryServiceImpl implements CategoryService {
         return categoryMapper.selectById(category.getCategoryId());
     }
 
+    private final MaterialMapper materialMapper;
+
     @Override
     public void deleteCategory(int categoryId) {
+        // 检查是否有素材引用该分类
+        List<Material> materials = materialMapper.selectByCategoryId(categoryId);
+        if (!materials.isEmpty()) {
+            throw new IllegalStateException("无法删除分类，因为有素材引用该分类");
+        }
         categoryMapper.deleteById(categoryId);
     }
 
