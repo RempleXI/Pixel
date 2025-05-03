@@ -1,11 +1,16 @@
 window.onload = function () {
+  // 初始隐藏所有按钮
+  document.getElementById("loginButton").style.display = "none";
+  document.getElementById("registerButton").style.display = "none";
+  document.getElementById("logoutButton").style.display = "none";
+  document.getElementById("accountButton").style.display = "none";
+  document.getElementById("materialButton").style.display = "none";
+
   const isLoggedIn = localStorage.getItem("isLoggedIn");
   const permissions = localStorage.getItem("permissions");
 
   if (isLoggedIn === "true") {
-    // 隐藏登录和注册按钮，显示管理和登出按钮
-    document.getElementById("loginButton").style.display = "none";
-    document.getElementById("registerButton").style.display = "none";
+    // 显示管理和登出按钮
     document.getElementById("logoutButton").style.display = "inline";
     document.getElementById("materialButton").style.display = "inline";
     
