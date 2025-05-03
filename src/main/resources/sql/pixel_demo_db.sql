@@ -41,11 +41,11 @@ CREATE TABLE IF NOT EXISTS purchase (
 CREATE TABLE IF NOT EXISTS audit (
                                         audit_id INT AUTO_INCREMENT PRIMARY KEY,
                                         material_id INT NOT NULL,
-                                        auditor_id INT NOT NULL,
+                                        auditor_id INT NULL,
                                         status ENUM('pending', 'published', 'archived') DEFAULT 'pending',
-                                        audit_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+                                        audit_time DATETIME NULL,
                                         FOREIGN KEY (material_id) REFERENCES material(material_id),
-                                        FOREIGN KEY (auditor_id) REFERENCES account(account_id)
+                                        FOREIGN KEY (auditor_id) REFERENCES account(account_id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS comment (

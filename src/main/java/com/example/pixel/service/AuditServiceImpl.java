@@ -61,9 +61,6 @@ public class AuditServiceImpl implements AuditService {
             throw new IllegalArgumentException("无效的审核状态");
         }
 
-        // 获取当前审核员ID
-        Integer auditorId = getCurrentAuditorId();
-        
         // 获取或创建审核记录
         Audit audit = auditMapper.selectByMaterialId(materialId);
         if (audit == null) {
@@ -76,8 +73,17 @@ public class AuditServiceImpl implements AuditService {
 
         // 更新审核状态
         audit.setStatus(status);
-        audit.setAuditorId(auditorId);
-        audit.setAuditTime(LocalDateTime.now());
+        
+        // 只有状态不是pending时才设置审核员和时间
+        if (!"pending".equals(status)) {
+            try {
+                Integer auditorId = getCurrentAuditorId();
+                audit.setAuditorId(auditorId);
+                audit.setAuditTime(LocalDateTime.now());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("无效的用户ID");
+            }
+        }
         
         auditMapper.update(audit);
         return audit;
