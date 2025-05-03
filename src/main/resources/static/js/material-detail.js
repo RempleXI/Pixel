@@ -77,19 +77,43 @@ async function loadMaterialDetails(materialId) {
 // 购买素材
 async function purchaseMaterial(materialId) {
     try {
-        const response = await fetch('/api/purchases', {
+        // 检查登录状态
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const accountId = localStorage.getItem('currentAccountId');
+        if (isLoggedIn !== 'true' || !accountId) {
+            alert('请先登录后再购买素材');
+            window.location.href = '/login.html';
+            return;
+        }
+
+        // 检查素材状态
+        const statusElement = document.getElementById('material-audit-status');
+        if (statusElement && !statusElement.classList.contains('published')) {
+            alert('该素材未上架，无法购买');
+            return;
+        }
+
+        // 获取审核状态
+        const status = statusElement.className.replace('audit-status ', '');
+
+        const response = await fetch(`/api/purchases?status=${encodeURIComponent(status)}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                materialId: materialId
+                materialId: materialId,
+                accountId: accountId
             })
         });
         
-        const purchase = await response.json();
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || '购买失败');
+        }
         
-        alert(`购买成功!\n订单ID: ${purchase.id}\n素材: ${document.getElementById('material-name').textContent}\n时间: ${new Date().toLocaleString()}`);
+        const purchase = await response.json();
+        alert(`购买成功!\n订单ID: ${purchase.purchaseId}\n素材: ${document.getElementById('material-name').textContent}\n时间: ${new Date().toLocaleString()}`);
     } catch (error) {
         console.error('购买失败:', error);
         alert('购买失败: ' + error.message);

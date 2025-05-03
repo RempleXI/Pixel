@@ -1,7 +1,9 @@
 package com.example.pixel.service;
 
+import com.example.pixel.entity.Material;
 import com.example.pixel.entity.Purchase;
 import com.example.pixel.mapper.PurchaseMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -15,7 +17,17 @@ public class PurchaseServiceImpl implements PurchaseService {
     }
 
     @Override
-    public Purchase createPurchase(Purchase purchase) {
+    public Purchase createPurchase(Purchase purchase, String status) {
+        // 验证account_id
+        if (purchase.getAccountId() == null) {
+            throw new IllegalArgumentException("account_id不能为空");
+        }
+
+        // 验证素材状态
+        if (!"published".equals(status)) {
+            throw new IllegalStateException("该素材未上架，无法购买");
+        }
+
         purchaseMapper.insertPurchase(purchase);
         return purchase;
     }

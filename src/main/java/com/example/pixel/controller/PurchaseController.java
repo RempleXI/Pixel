@@ -16,8 +16,8 @@ public class PurchaseController {
     }
 
     @PostMapping
-    public Purchase createPurchase(@RequestBody Purchase purchase) {
-        return purchaseService.createPurchase(purchase);
+    public Purchase createPurchase(@RequestBody Purchase purchase, @RequestParam String status) {
+        return purchaseService.createPurchase(purchase, status);
     }
 
     @GetMapping("/{id}")

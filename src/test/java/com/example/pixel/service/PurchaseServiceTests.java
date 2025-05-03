@@ -31,8 +31,9 @@ public class PurchaseServiceTests {
         Purchase purchase = new Purchase();
         purchase.setAccountId(1);
         purchase.setMaterialId(1);
-        
-        Purchase createdPurchase = purchaseService.createPurchase(purchase);
+
+        String status="pending";
+        Purchase createdPurchase = purchaseService.createPurchase(purchase, status);
         
         assertNotNull(createdPurchase.getPurchaseId(), "Purchase ID should not be null");
         logger.info(() -> "Created Purchase: " + createdPurchase);
