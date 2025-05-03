@@ -32,4 +32,10 @@ public interface MaterialMapper {
 
     @Select("SELECT * FROM material_category")
     List<MaterialCategory> selectAllCategories();
+
+    @Delete("DELETE FROM material WHERE author_id = #{authorId}")
+    void deleteByAuthorId(int authorId);
+
+    @Select("SELECT * FROM material WHERE author_id = #{authorId}")
+    List<Material> selectByAuthorId(int authorId);
 }

@@ -99,4 +99,12 @@ public class MaterialService {
     public List<MaterialCategory> getAllCategories() {
         return materialMapper.selectAllCategories();
     }
+
+    public void deleteMaterialsByAuthorId(int authorId) {
+        materialMapper.deleteByAuthorId(authorId);
+    }
+
+    public List<Material> getMaterialsByAuthor(int authorId) {
+        return materialMapper.selectByAuthorId(authorId);
+    }
 }

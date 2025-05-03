@@ -27,4 +27,7 @@ public interface AuditMapper {
 
     @Delete("DELETE FROM audit WHERE material_id = #{materialId}")
     void deleteByMaterialId(@Param("materialId") Integer materialId);
+
+    @Delete("DELETE FROM audit WHERE auditor_id = #{auditorId}")
+    void deleteByAuditorId(@Param("auditorId") Integer auditorId);
 }

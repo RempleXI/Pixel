@@ -11,4 +11,5 @@ public interface CommentService {
     void deleteComment(Long id);
     boolean hasDeletePermission(Long commentId, Long currentAccountId, String permissions);
     void deleteCommentsByMaterialId(Long materialId);
+    void deleteCommentsByAccountId(Long accountId);
 }

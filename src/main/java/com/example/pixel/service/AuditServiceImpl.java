@@ -105,4 +105,9 @@ public class AuditServiceImpl implements AuditService {
     public void deleteAuditByMaterialId(Integer materialId) {
         auditMapper.deleteByMaterialId(materialId);
     }
+
+    @Override
+    public void deleteAuditsByAuditorId(Integer auditorId) {
+        auditMapper.deleteByAuditorId(auditorId);
+    }
 }

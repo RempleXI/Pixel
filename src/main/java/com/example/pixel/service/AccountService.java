@@ -6,9 +6,11 @@ import com.example.pixel.dto.response.AccountLoginResponseDTO;
 import com.example.pixel.dto.request.AccountRequestDTO;
 import com.example.pixel.dto.response.AccountResponseDTO;
 import com.example.pixel.entity.Account;
+import com.example.pixel.entity.Material;
 import com.example.pixel.mapper.AccountMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,6 +20,10 @@ public class AccountService {
 
     private final AccountMapper accountMapper;
     private final AccountConverter accountConverter;
+    private final CommentService commentService;
+    private final AuditService auditService;
+    private final MaterialService materialService;
+    private final PurchaseService purchaseService;
 
     public AccountResponseDTO createAccount(AccountRequestDTO requestDTO) {
         // 检查邮箱是否重复
@@ -65,10 +71,37 @@ public class AccountService {
         return accountConverter.convertToResponseDTO(account);
     }
 
+    @Transactional
     public void deleteAccount(int accountId) {
-        int result = accountMapper.deleteById(accountId);
-        if (result <= 0) {
-            throw new RuntimeException(String.format("删除账户失败 (ID=%d)", accountId));
+        try {
+            // 1. Delete all comments by account (direct comments)
+            commentService.deleteCommentsByAccountId((long)accountId);
+            
+            // 2. Get all materials created by this account
+            List<Material> materials = materialService.getMaterialsByAuthor(accountId);
+            
+            // 3. Delete all comments and audits for each material
+            for (Material material : materials) {
+                commentService.deleteCommentsByMaterialId(Long.valueOf(material.getMaterialId()));
+                auditService.deleteAuditByMaterialId(material.getMaterialId());
+            }
+            
+            // 4. Delete purchases by account
+            purchaseService.deletePurchasesByAccountId((long)accountId);
+            
+            // 5. Delete materials by author (must be after deleting their comments and audits)
+            materialService.deleteMaterialsByAuthorId(accountId);
+            
+            // 6. Delete audits by auditor (direct audits)
+            auditService.deleteAuditsByAuditorId(accountId);
+            
+            // 7. Finally delete account
+            int result = accountMapper.deleteById(accountId);
+            if (result <= 0) {
+                throw new RuntimeException(String.format("删除账户失败 (ID=%d)", accountId));
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("删除账户及其关联记录失败: " + e.getMessage());
         }
     }
 

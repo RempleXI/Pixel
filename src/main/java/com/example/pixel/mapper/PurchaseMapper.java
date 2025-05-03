@@ -22,4 +22,7 @@ public interface PurchaseMapper {
 
     @Delete("DELETE FROM purchase WHERE purchase_id = #{id}")
     void deletePurchase(Long id);
+
+    @Delete("DELETE FROM purchase WHERE account_id = #{accountId}")
+    void deleteByAccountId(Long accountId);
 }

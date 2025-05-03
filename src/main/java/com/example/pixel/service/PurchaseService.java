@@ -9,4 +9,5 @@ public interface PurchaseService {
     List<Purchase> getPurchasesByAccountId(Long accountId);
     List<Purchase> getPurchasesByMaterialId(Long materialId);
     void cancelPurchase(Long id);
+    void deletePurchasesByAccountId(Long accountId);
 }

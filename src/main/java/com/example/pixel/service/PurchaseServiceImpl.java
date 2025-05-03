@@ -43,4 +43,9 @@ public class PurchaseServiceImpl implements PurchaseService {
     public void cancelPurchase(Long id) {
         purchaseMapper.deletePurchase(id);
     }
+
+    @Override
+    public void deletePurchasesByAccountId(Long accountId) {
+        purchaseMapper.deleteByAccountId(accountId);
+    }
 }
