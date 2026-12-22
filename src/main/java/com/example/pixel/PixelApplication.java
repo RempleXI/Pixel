@@ -1,4 +1,5 @@
 package com.example.pixel;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.slf4j.Logger;
@@ -10,6 +11,6 @@ public class PixelApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(PixelApplication.class, args);
-        logger.info("访问 URL: http://127.0.0.1:8080");
+        logger.info("访问 URL: http://127.0.0.1:8081");
     }
 }
